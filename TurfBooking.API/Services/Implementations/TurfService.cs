@@ -1,4 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Azure;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using TurfBooking.API.Data;
 using TurfBooking.API.Enums;
 using TurfBooking.API.Exceptions;
@@ -304,8 +307,8 @@ namespace TurfBooking.API.Services.Implementations
                 };
 
             var response = new List<TurfImageResponse>();
-
-            foreach (var file in files)
+            //adding one more forech loop so first one is for the validation and second is for the upload 
+            foreach(var file in files)
             {
                 if (!allowedTypes.Contains(file.ContentType))
                     throw new BadRequestException(
@@ -314,8 +317,10 @@ namespace TurfBooking.API.Services.Implementations
                 if (file.Length > 5 * 1024 * 1024)
                     throw new BadRequestException(
                         $"'{file.FileName}' exceeds 5 MB.");
-
-                var upload = await _imageService.UploadAsync(file);
+            }
+            foreach (var file in files)
+            {
+               var upload = await _imageService.UploadAsync(file);
 
                 var image = new TurfImage
                 {
@@ -348,7 +353,31 @@ namespace TurfBooking.API.Services.Implementations
                     "Images uploaded successfully.");
         }
 
+        public async Task<ApiResponse<string>> DeleteImageAsync(int turfId, int imageId)
+        {
+            var owner = await GetCurrentOwnerAsync();
 
+            // ── Step 1: Load the image + verify ownership in ONE query ──
+            var image = await _context.TurfImages
+                .Include(x => x.Turf)
+                .FirstOrDefaultAsync(x =>
+                    x.Id == imageId &&                        // the image we want
+                    x.TurfId == turfId &&                     // belongs to this turf
+                    x.Turf.OwnerProfileId == owner.Id &&      // owned by current owner
+                    x.Turf.Status != TurfStatus.Deleted);     // turf not deleted
+
+            if (image == null)
+                throw new NotFoundException("Image not found.");
+
+            // ── Step 2: Delete from Cloudinary using the PublicId from the DB ──
+            await _imageService.DeleteAsync(image.PublicId);
+
+            // ── Step 3: Delete from the database ──
+            _context.TurfImages.Remove(image);
+            await _context.SaveChangesAsync();
+
+            return ApiResponse<string>.SuccessResponse("Image deleted successfully.");
+        }
 
         public async Task<ApiResponse<string>> UpdateSportsAsync(
     int turfId,

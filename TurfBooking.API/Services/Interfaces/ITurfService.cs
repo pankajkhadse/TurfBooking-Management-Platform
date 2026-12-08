@@ -1,4 +1,5 @@
-﻿using TurfBooking.API.Models.Common;
+﻿using Microsoft.AspNetCore.Mvc;
+using TurfBooking.API.Models.Common;
 using TurfBooking.API.Models.Requests.Turf;
 using TurfBooking.API.Models.Responses.Turf;
 
@@ -19,6 +20,8 @@ public interface ITurfService
     Task<ApiResponse<List<TurfImageResponse>>> UploadImagesAsync(
      int turfId,
      List<IFormFile> files);
+
+    Task<ApiResponse<string>> DeleteImageAsync(int turfId, int id);
 
     Task<ApiResponse<string>> UpdateSportsAsync(
     int turfId,

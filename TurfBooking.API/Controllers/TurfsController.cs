@@ -61,6 +61,13 @@ public class TurfsController : ControllerBase
         return Ok(await _turfService.UploadImagesAsync(id, files));
     }
 
+
+    [HttpDelete("{turfId:int}/images/{id:int}")]
+    public async Task<IActionResult> DeleteImage(int turfId, int id)
+    {
+        return Ok(await _turfService.DeleteImageAsync(turfId,id ));
+    }
+
     [HttpPut("{id:int}/sports")]
     public async Task<IActionResult> UpdateSports(
     int id,
