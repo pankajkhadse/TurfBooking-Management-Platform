@@ -31,6 +31,7 @@ public class TurfsController : ControllerBase
         return Ok(await _turfService.GetMyTurfsAsync());
     }
 
+    [AllowAnonymous]
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
