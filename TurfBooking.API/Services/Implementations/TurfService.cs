@@ -515,12 +515,12 @@ namespace TurfBooking.API.Services.Implementations
 
         public async Task<ApiResponse<List<TurfScheduleResponse>>> GetScheduleAsync(int turfId)
         {
-            var owner = await GetCurrentOwnerAsync();
+            //var owner = await GetCurrentOwnerAsync();
 
             var turfExists = await _context.Turfs
                 .AnyAsync(x =>
                     x.Id == turfId &&
-                    x.OwnerProfileId == owner.Id &&
+                    //x.OwnerProfileId == owner.Id &&
                     x.Status != TurfStatus.Deleted);
 
             if (!turfExists)

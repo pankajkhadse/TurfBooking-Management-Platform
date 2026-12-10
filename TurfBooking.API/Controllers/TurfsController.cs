@@ -93,7 +93,7 @@ public class TurfsController : ControllerBase
         return Ok(await _turfService.UpdateScheduleAsync(id, request));
     }
 
-
+    [AllowAnonymous]
     [HttpGet("{id:int}/schedule")]
     public async Task<IActionResult> GetSchedule(int id)
     {
