@@ -152,13 +152,13 @@ namespace TurfBooking.API.Services.Implementations
 
         public async Task<ApiResponse<TurfResponse>> GetByIdAsync(int id)
         {
-            var owner = await GetCurrentOwnerAsync();
+            //var owner = await GetCurrentOwnerAsync();
 
             var turf = await _context.Turfs
                 .AsNoTracking()
                 .FirstOrDefaultAsync(x =>
                     x.Id == id &&
-                    x.OwnerProfileId == owner.Id &&
+                    //x.OwnerProfileId == owner.Id &&
                     x.Status != TurfStatus.Deleted);
 
             if (turf == null)
